@@ -4,7 +4,7 @@
 
 ## Démarrage rapide
 
-1. Dans **Releases** sur GitHub, téléchargez et décompressez l’archive de votre système. Pour un Mac Apple Silicon, choisissez `sofa-notes-darwin-arm64.tar.gz`. Le binaire s’exécute sans installer Go. En attendant la première version publiée, vous pouvez [compiler depuis les sources](#compiler-depuis-les-sources).
+1. Dans les [releases GitHub](https://github.com/LaurentPlagne/SofaNotes/releases), téléchargez et décompressez l’archive de votre système. Pour un Mac Apple Silicon, choisissez `sofa-notes-darwin-arm64.tar.gz`. Le binaire s’exécute sans installer Go. En attendant la première version publiée, vous pouvez [compiler depuis les sources](#compiler-depuis-les-sources).
 2. Depuis le dossier décompressé, lancez SofaNotes sur le document ou le dossier à relire.
 
    ```sh
@@ -58,3 +58,7 @@ Sur Windows, utilisez `go build -o sofa-notes.exe .`. Go embarque l’interface 
 Le serveur et ses tests sont à la racine. [`web/`](web/) contient l’interface, le lecteur PDF et les ressources PDF.js avec leurs licences. Le [script de distribution](scripts/package.sh) assemble les binaires et les notices de tiers pour macOS, Linux et Windows.
 
 Le [workflow GitHub](.github/workflows/build.yml) vérifie le projet sur les trois systèmes. Lorsqu’un tag versionné comme `v0.1.0` est poussé, il joint les cinq archives `sofa-notes-*` à un brouillon de release.
+
+## Licence
+
+Le code de SofaNotes est sous [licence MIT](LICENSE). PDF.js et ses ressources conservent leurs [licences de tiers](web/pdfjs/).
