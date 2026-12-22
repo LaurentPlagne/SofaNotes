@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Name}}</title>
+  <link rel="stylesheet" href="/_pdf/lecteur.css">
+  <script type="module" src="/_pdf/lecteur.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="file">
+      {{if .Folder}}<a href="./" aria-label="Retour au dossier">← Dossier</a>{{end}}
+      <h1 title="{{.Name}}">{{.Name}}</h1>
+      <a id="original" href="?raw=1">PDF original</a>
+    </div>
+    <nav aria-label="Navigation dans le PDF">
+      <button id="previous" type="button" aria-label="Page précédente" disabled>‹</button>
+      <form id="page-form">
+        <label for="page-number">Page</label>
+        <input id="page-number" type="text" inputmode="numeric" enterkeyhint="go" value="1" disabled>
+        <span id="page-count"></span>
+        <button id="page-submit" type="submit" hidden>Aller</button>
+      </form>
+      <button id="next" type="button" aria-label="Page suivante" disabled>›</button>
+      <button id="reading" type="button" disabled>Texte</button>
+      <button id="zoom" type="button" aria-pressed="false" disabled>Agrandir</button>
+    </nav>
+  </header>
+  <main>
+    <p id="status" role="status">Chargement du PDF…</p>
+    <form id="password-form" hidden>
+      <label for="password">Mot de passe du PDF</label>
+      <input id="password" type="password" autocomplete="off" required>
+      <button>Ouvrir</button>
+    </form>
+    <div id="viewer"></div>
+  </main>
+  <noscript>Activez JavaScript pour utiliser le lecteur et commenter le PDF.</noscript>
+</body>
+</html>

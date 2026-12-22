@@ -1,0 +1,217 @@
+:root {
+  color-scheme: light dark;
+  font: 16px/1.35 system-ui, sans-serif;
+  --surface: #fff;
+  --background: #e8edf2;
+  --ink: #223042;
+  --line: #c9d2df;
+  --link: #0a58ca;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #20252e;
+    --background: #161b23;
+    --ink: #e9eef5;
+    --line: #414957;
+    --link: #91bbff;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--ink);
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.file, nav, #password-form:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  max-width: 960px;
+  margin: auto;
+}
+
+.file a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--link);
+  font-size: .85rem;
+  white-space: nowrap;
+}
+
+h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: .95rem;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+nav {
+  justify-content: center;
+  flex-wrap: wrap;
+  padding-top: 0;
+  padding-bottom: 8px;
+}
+
+button, input {
+  box-sizing: border-box;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+button {
+  min-width: 44px;
+  padding: 0 9px;
+  cursor: pointer;
+}
+
+button:disabled { opacity: .5; cursor: default; }
+#previous, #next { font-size: 1.5rem; line-height: 1; }
+#reading, #zoom, #page-form { font-size: .875rem; }
+#page-number { width: 3em; text-align: center; font-size: 1rem; }
+
+@media (max-width: 430px), (orientation: landscape) and (max-height: 600px) {
+  #page-form label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  nav { gap: 4px; }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  header { display: flex; align-items: center; }
+  .file { flex: 1; min-width: 0; }
+  nav { flex-wrap: nowrap; }
+  .file, nav { padding: 3px 8px; }
+  .file a, nav button, nav input { min-height: 36px; }
+  nav button { min-width: 36px; padding-inline: 6px; }
+}
+
+#status {
+  margin: 12px auto;
+  padding: 0 12px;
+  max-width: 960px;
+}
+
+#status:empty { display: none; }
+#password-form { flex-wrap: wrap; }
+#password { min-width: 0; padding: 0 8px; }
+
+#viewer {
+  overflow-x: auto;
+  padding: 8px 8px 80px;
+}
+
+.pdf-page {
+  position: relative;
+  isolation: isolate;
+  margin: 0 auto;
+  background: #fff;
+  box-shadow: 0 2px 10px #0002;
+  overflow: hidden;
+}
+
+.pdf-page canvas { display: block; width: 100%; height: 100%; }
+.pdf-page .pdf-detail { position: absolute; pointer-events: none; }
+
+.pdf-reading {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  max-width: 740px;
+  margin-inline: auto;
+  padding: 18px clamp(14px, 4vw, 36px) 26px;
+  background: var(--surface);
+}
+
+.reading-text {
+  position: relative;
+  z-index: 2;
+  font-size: 22px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.pdf-reading.large .reading-text { font-size: 28px; }
+.reading-text p { margin: 0 0 .85em; }
+.reading-text p:last-child { margin-bottom: 0; }
+
+.marks {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.marks span {
+  position: absolute;
+  border-radius: 2px;
+  background: rgb(222 60 136 / 25%);
+}
+
+.marks span.active {
+  background: rgb(222 60 136 / 40%);
+  outline: 1px solid #b02064;
+}
+
+/* Rules for TextLayer adapted from PDF.js, Copyright Mozilla Foundation,
+   licensed under Apache 2.0. See pdfjs/LICENSE. */
+.textLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  overflow: hidden;
+  line-height: 1;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  transform-origin: 0 0;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size, 1));
+  --min-font-size-inv: calc(1 / var(--min-font-size, 1));
+}
+
+.textLayer[data-main-rotation="90"] { transform: rotate(90deg) translateY(-100%); }
+.textLayer[data-main-rotation="180"] { transform: rotate(180deg) translate(-100%, -100%); }
+.textLayer[data-main-rotation="270"] { transform: rotate(270deg) translateX(-100%); }
+
+.textLayer span, .textLayer br {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0 0;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.textLayer span[role="presentation"] {
+  font-size: calc(var(--text-scale-factor) * var(--font-height, 0px));
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1)) scale(var(--min-font-size-inv));
+}
+
+.textLayer .markedContent { display: contents; }
+.textLayer ::selection { color: transparent; background: rgb(10 88 202 / 28%); }
+.textLayer br::selection { background: transparent; }

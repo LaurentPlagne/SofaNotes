@@ -1,0 +1,8 @@
+/sofa-notes
+/sofa-notes.exe
+/dist/
+.DS_Store
+.commentaires.json
+COMMENTAIRES.md
+*.commentaires.json
+*.COMMENTAIRES.md
