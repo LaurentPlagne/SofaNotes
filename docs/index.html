@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Read PDFs and documents from the sofa. Scan a QR code, dictate a comment, and pick up the notes on your computer.">
+  <title>SofaNotes · Review from the sofa</title>
+  <link rel="alternate" hreflang="fr" href="fr/">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header>
+    <nav class="layout" aria-label="Site navigation">
+      <a class="wordmark" href="./">SofaNotes</a>
+      <a class="language" href="fr/" lang="fr" hreflang="fr">Français</a>
+    </nav>
+  </header>
+  <main class="layout">
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title">Review from the sofa.</h1>
+      <p>Open a PDF, a web page, or a folder from your computer on your phone. Dictate a comment on a passage and find it back on your computer in <code>Comments.md</code>.</p>
+      <a class="button" href="#download">Get SofaNotes</a>
+      <img class="illustration" src="review-from-the-sofa.webp" width="2172" height="724" alt="A laptop displays a QR code. On the sofa, a reader dictates a comment on a highlighted passage. The Comments.md file returns to the laptop.">
+    </section>
+    <section class="section" aria-labelledby="how">
+      <h2 id="how">From a page to a comment</h2>
+      <ol class="steps" role="list">
+        <li><h3>Open a document</h3><p>Start SofaNotes on your computer with the file or folder you want to review.</p></li>
+        <li><h3>Scan and dictate</h3><p>Scan the QR code with a phone or tablet on the same Wi-Fi. Select a passage, tap 💬, and use your keyboard’s microphone.</p></li>
+        <li><h3>Pick up your notes</h3><p><code>Comments.md</code> includes the file, page or lines, and the quoted passage. Send it to a colleague or attach it to a request for revisions.</p></li>
+      </ol>
+    </section>
+    <section class="section" id="download" aria-labelledby="install">
+      <h2 id="install">Get SofaNotes</h2>
+      <p class="muted">Download the archive for your computer and unpack it. Your phone opens the shared document in its browser.</p>
+      <a class="button" href="https://github.com/LaurentPlagne/SofaNotes/releases">Open downloads</a>
+      <dl class="downloads">
+        <div><dt>Mac</dt><dd><code>darwin-arm64</code> for Apple Silicon<br><code>darwin-amd64</code> for Intel</dd></div>
+        <div><dt>Windows</dt><dd><code>windows-amd64</code> for 64-bit Windows</dd></div>
+        <div><dt>Linux</dt><dd><code>linux-amd64</code> or <code>linux-arm64</code></dd></div>
+      </dl>
+      <details>
+        <summary>Open a document on macOS or Linux</summary>
+        <p>Open Terminal in the extracted folder. Enter the command below with the path to your own file. On a Mac, you can drag the file from Finder into Terminal after typing <code>./sofa-notes</code> and a space.</p>
+        <pre><code>./sofa-notes "$HOME/Documents/My report.pdf"</code></pre>
+      </details>
+      <details>
+        <summary>Open a document on Windows</summary>
+        <p>Open PowerShell in the extracted folder and enter this command with the path to your file.</p>
+        <pre><code>.\sofa-notes.exe "$HOME\Documents\My report.pdf"</code></pre>
+      </details>
+      <p class="tip">Use a trusted Wi-Fi network. While SofaNotes is running, anyone who can reach its address can open the shared files and edit comments. Press Ctrl+C to stop sharing.</p>
+    </section>
+  </main>
+  <footer><p class="layout">SofaNotes is available under the MIT License.</p></footer>
+</body>
+</html>

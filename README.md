@@ -1,6 +1,6 @@
 # SofaNotes
 
-[Lire en français](README.fr.md)
+[SofaNotes website](https://laurentplagne.github.io/SofaNotes/) · [Lire en français](README.fr.md)
 
 **Review from the sofa.** Start SofaNotes on your computer, then scan its QR code to open a PDF, an HTML page, or a source file on your phone. Select a passage, type or dictate a comment, and pick up the structured Markdown notes on your computer. Share them with a colleague or hand them to a coding agent.
 
@@ -23,7 +23,7 @@
    ```
 
 3. Connect your phone or tablet to the same network and scan the QR code in the terminal. You can also enter the address printed next to it.
-4. Tap **💬**, then type a comment or dictate it with your keyboard's microphone. The computer saves it in **`COMMENTAIRES.md`**, next to the file or at the root of the shared folder.
+4. Tap **💬**, then type a comment or dictate it with your keyboard's microphone. The computer saves it in **`Comments.md`**, next to the file or at the root of the shared folder.
 
 On a Mac, type `./sofa-notes ` in Terminal and drag the file from Finder into the terminal window to insert its path. Press **Ctrl+C** to stop sharing.
 
@@ -37,7 +37,9 @@ On a Mac, type `./sofa-notes ` in Terminal and drag the file from Finder into th
 
 In the 💬 panel, **Tous les commentaires** opens the review page. PDF links take you back to the page and its highlighted passage. When you share a single file, the review page and **Tout effacer** apply to that file.
 
-`COMMENTAIRES.md` collects the folder's comments with the file path, line range or page number, and the quoted passage where applicable. Attach it to a request for revisions. SofaNotes keeps the editable comment data in `.commentaires.json` for the next run.
+`Comments.md` collects the folder's comments with the file path, line range or page number, and the quoted passage where applicable. Attach it to a request for revisions.
+
+SofaNotes keeps the editable annotations in `.commentaires.json`. Reopen a file or folder from an earlier version to regenerate `Comments.md` from that data. An existing `COMMENTAIRES.md` remains available as an earlier export. If the folder already contains a document named `Comments.md`, SofaNotes uses a free numbered name such as `Comments (2).md` for the new export and prints its path in the terminal.
 
 ## Options and connectivity
 

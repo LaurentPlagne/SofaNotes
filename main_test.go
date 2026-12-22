@@ -18,7 +18,7 @@ func TestSharePDFFile(t *testing.T) {
 	writeFixture(t, filepath.Join(dir, "voisin.md"), "autre fichier")
 
 	folder := share{root: dir}
-	folderHandler := folder.handler(newStore(folder))
+	folderHandler := folder.handler(openTestStore(t, folder))
 	assertResponse(t, request(folderHandler, "GET", "/", ""), 200, "voisin.md")
 	assertResponse(t, request(folderHandler, "POST", "/_commentaires/api",
 		`{"page":"/voisin.md","text":"Remarque du dossier"}`), 200, "Remarque du dossier")
@@ -27,7 +27,7 @@ func TestSharePDFFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	handler := file.handler(newStore(file))
+	handler := file.handler(openTestStore(t, file))
 	redirect := request(handler, "GET", "/", "")
 	assertResponse(t, redirect, 302, "")
 	location := redirect.Header().Get("Location")
@@ -60,7 +60,7 @@ func TestSharePDFFile(t *testing.T) {
 		t.Fatalf("Export sans le repère PDF attendu :\n%s", export)
 	}
 
-	handler = file.handler(newStore(file))
+	handler = file.handler(openTestStore(t, file))
 	review := request(handler, "GET", "/_commentaires", "")
 	assertResponse(t, review, 200, location+"#page=2&amp;note=2")
 	if strings.Contains(review.Body.String(), "Remarque du dossier") {
@@ -68,7 +68,7 @@ func TestSharePDFFile(t *testing.T) {
 	}
 	assertResponse(t, request(handler, "DELETE", "/_commentaires/api?id=1", ""), 200, "")
 	assertResponse(t, request(handler, "DELETE", "/_commentaires/api?all=1", ""), 200, "")
-	folderHandler = folder.handler(newStore(folder))
+	folderHandler = folder.handler(openTestStore(t, folder))
 	assertResponse(t, request(folderHandler, "GET", "/_commentaires/api", ""), 200, "Remarque du dossier")
 	assertResponse(t, request(handler, "GET", "/_commentaires/api", ""), 200, "[]")
 }
@@ -89,12 +89,69 @@ func TestShareOtherFiles(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			handler := file.handler(newStore(file))
+			handler := file.handler(openTestStore(t, file))
 			redirect := request(handler, "GET", "/", "")
 			assertResponse(t, redirect, 302, "")
 			assertResponse(t, request(handler, "GET", redirect.Header().Get("Location"), ""), 200, tt.rendered)
 		})
 	}
+}
+
+func TestExportExistingAnnotations(t *testing.T) {
+	dir := t.TempDir()
+	const oldMarkdown = "# Anciennes remarques\n"
+	writeFixture(t, filepath.Join(dir, "COMMENTAIRES.md"), oldMarkdown)
+	writeFixture(t, filepath.Join(dir, ".commentaires.json"),
+		`[{"id":7,"time":"2026-10-24T10:00:00Z","page":"rapport.pdf","pdf":{"page":2,"end":10},"passage":"Le passage","text":"Remarque existante"}]`)
+
+	folder := share{root: dir}
+	comments := openTestStore(t, folder)
+	if err := comments.writeExport(); err != nil {
+		t.Fatal(err)
+	}
+	export, err := os.ReadFile(filepath.Join(dir, "Comments.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(export), "Remarque existante") || !strings.Contains(string(export), "· p. 2") {
+		t.Fatalf("L'export n'a pas repris la remarque et son repère :\n%s", export)
+	}
+	assertResponse(t, request(folder.handler(comments), "GET", "/_commentaires", ""), 200, "#page=2&amp;note=7")
+	original, err := os.ReadFile(filepath.Join(dir, "COMMENTAIRES.md"))
+	if err != nil || string(original) != oldMarkdown {
+		t.Fatalf("L'ancien export a été modifié : %q, %v", original, err)
+	}
+}
+
+func TestExportPreservesDocumentWithSameName(t *testing.T) {
+	dir := t.TempDir()
+	full := filepath.Join(dir, "Comments.md")
+	const original = "# Mes notes personnelles\n"
+	writeFixture(t, full, original)
+	file, err := openShare(full)
+	if err != nil {
+		t.Fatal(err)
+	}
+	comments := openTestStore(t, file)
+	if _, err := comments.add(comment{Page: "Comments.md", Text: "Remarque de relecture"}); err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(dir, "Comments (2).md"); comments.markdownPath != want {
+		t.Fatalf("Chemin de l'export = %q, attendu %q", comments.markdownPath, want)
+	}
+	content, err := os.ReadFile(full)
+	if err != nil || string(content) != original {
+		t.Fatalf("Le document a été modifié : %q, %v", content, err)
+	}
+}
+
+func openTestStore(t *testing.T, documents share) *store {
+	t.Helper()
+	comments, err := newStore(documents)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return comments
 }
 
 func writeFixture(t *testing.T, name, content string) {

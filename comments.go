@@ -3,13 +3,14 @@ package main
 // Commentaires de relecture : un bouton 💬 est injecté dans chaque page HTML
 // et dans les afficheurs de code et de PDF,
 // les remarques sont stockées dans .commentaires.json et recopiées en clair
-// dans COMMENTAIRES.md, à la racine du dossier partagé, pour être lues par un agent.
+// dans Comments.md, à la racine du dossier partagé, pour être lues par un agent.
 
 import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -27,8 +28,10 @@ import (
 var widgetJS []byte
 
 const (
-	jsonName = ".commentaires.json"
-	mdName   = "COMMENTAIRES.md"
+	jsonName     = ".commentaires.json"
+	mdName       = "Comments.md"
+	legacyMDName = "COMMENTAIRES.md"
+	exportMarker = "<!-- SofaNotes export -->\n"
 )
 
 type comment struct {
@@ -59,38 +62,107 @@ type store struct {
 	items        []comment
 }
 
-func newStore(documents share) *store {
+func newStore(documents share) (*store, error) {
 	jsonFile, markdownFile := jsonName, mdName
-	// Les fichiers générés peuvent eux-mêmes être partagés et relus.
-	if strings.EqualFold(documents.file, jsonName) || strings.EqualFold(documents.file, mdName) {
+	// Réutilise les bases distinctes que les anciennes versions créaient
+	// quand un fichier de commentaires était lui-même partagé.
+	if strings.EqualFold(documents.file, jsonName) || strings.EqualFold(documents.file, legacyMDName) {
 		jsonFile, markdownFile = documents.file+jsonName, documents.file+"."+mdName
+	}
+	markdownPath, err := chooseExportPath(documents, markdownFile)
+	if err != nil {
+		return nil, err
 	}
 	s := &store{
 		share:        documents,
 		jsonPath:     filepath.Join(documents.root, jsonFile),
-		markdownPath: filepath.Join(documents.root, markdownFile),
+		markdownPath: markdownPath,
 		nextID:       1,
 	}
-	if b, err := os.ReadFile(s.jsonPath); err == nil {
-		json.Unmarshal(b, &s.items)
+	b, err := os.ReadFile(s.jsonPath)
+	if os.IsNotExist(err) {
+		return s, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if err := json.Unmarshal(b, &s.items); err != nil {
+		return nil, fmt.Errorf("lecture des commentaires dans %s : %w", s.jsonPath, err)
 	}
 	for _, c := range s.items {
 		if c.ID >= s.nextID {
 			s.nextID = c.ID + 1
 		}
 	}
-	return s
+	return s, nil
 }
 
-// save écrit le JSON et régénère COMMENTAIRES.md (supprimé s'il n'y a plus rien).
+// chooseExportPath évite d'écraser un document qui porte déjà le nom de l'export.
+func chooseExportPath(documents share, name string) (string, error) {
+	base := strings.TrimSuffix(name, ".md")
+	for n := 1; ; n++ {
+		candidate := name
+		if n > 1 {
+			candidate = fmt.Sprintf("%s (%d).md", base, n)
+		}
+		if strings.EqualFold(candidate, documents.file) {
+			continue
+		}
+		full := filepath.Join(documents.root, candidate)
+		available, _, err := exportPathStatus(full)
+		if err != nil || available {
+			return full, err
+		}
+	}
+}
+
+// exportPathStatus reconnaît un fichier absent ou un export créé par SofaNotes.
+func exportPathStatus(filename string) (available, exists bool, err error) {
+	info, err := os.Lstat(filename)
+	if os.IsNotExist(err) {
+		return true, false, nil
+	}
+	if err != nil {
+		return false, false, err
+	}
+	if !info.Mode().IsRegular() {
+		return false, true, nil
+	}
+	f, err := os.Open(filename)
+	if err != nil {
+		return false, true, err
+	}
+	defer f.Close()
+	marker := make([]byte, len(exportMarker))
+	_, err = io.ReadFull(f, marker)
+	if err == io.EOF || err == io.ErrUnexpectedEOF {
+		return false, true, nil
+	}
+	return string(marker) == exportMarker, true, err
+}
+
+// save écrit le JSON et régénère l'export Markdown.
 // Appelé avec s.mu verrouillé.
 func (s *store) save() error {
 	b, _ := json.MarshalIndent(s.items, "", "  ")
 	if err := os.WriteFile(s.jsonPath, b, 0o644); err != nil {
 		return err
 	}
+	return s.writeExport()
+}
+
+func (s *store) writeExport() error {
+	available, exists, err := exportPathStatus(s.markdownPath)
+	if err != nil {
+		return err
+	}
+	if !available {
+		return fmt.Errorf("%s ne peut pas être remplacé par l'export SofaNotes", s.markdownPath)
+	}
 	if len(s.items) == 0 {
-		os.Remove(s.markdownPath)
+		if exists {
+			return os.Remove(s.markdownPath)
+		}
 		return nil
 	}
 	return os.WriteFile(s.markdownPath, []byte(s.markdown()), 0o644)
@@ -98,6 +170,7 @@ func (s *store) save() error {
 
 func (s *store) markdown() string {
 	var b strings.Builder
+	b.WriteString(exportMarker)
 	fmt.Fprintf(&b, "# Commentaires de relecture\n\n")
 	fmt.Fprintf(&b, "Dossier : `%s`\n\n", s.share.root)
 	b.WriteString("Remarques saisies en relisant la documentation ou le code. Pour chacune : " +

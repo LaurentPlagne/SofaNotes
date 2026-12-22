@@ -4,5 +4,9 @@
 .DS_Store
 .commentaires.json
 COMMENTAIRES.md
+Comments.md
+Comments (*).md
 *.commentaires.json
 *.COMMENTAIRES.md
+*.Comments.md
+*.Comments (*).md

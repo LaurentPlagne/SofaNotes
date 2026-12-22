@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Relisez vos PDF depuis le canapé. Scannez un QR code, dictez une remarque et retrouvez-la sur votre ordinateur.">
+  <title>SofaNotes · Relisez depuis le canapé</title>
+  <link rel="alternate" hreflang="en" href="../">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <header>
+    <nav class="layout" aria-label="Navigation du site">
+      <a class="wordmark" href="./">SofaNotes</a>
+      <a class="language" href="../" lang="en" hreflang="en">English</a>
+    </nav>
+  </header>
+  <main class="layout">
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title">Relisez depuis le canapé.</h1>
+      <p>Ouvrez un PDF, une page web ou un dossier de votre ordinateur sur votre téléphone. Dictez une remarque sur un passage et retrouvez-la sur l’ordinateur dans <code>Comments.md</code>.</p>
+      <a class="button" href="#telecharger">Obtenir SofaNotes</a>
+      <img class="illustration" src="../review-from-the-sofa.webp" width="2172" height="724" alt="Un ordinateur affiche un QR code. Sur le canapé, une personne dicte une remarque sur un passage. Le fichier Comments.md revient sur l’ordinateur.">
+    </section>
+    <section class="section" aria-labelledby="parcours">
+      <h2 id="parcours">De la page à la remarque</h2>
+      <ol class="steps" role="list">
+        <li><h3>Ouvrez un document</h3><p>Lancez SofaNotes sur l’ordinateur avec le fichier ou le dossier à relire.</p></li>
+        <li><h3>Scannez et dictez</h3><p>Scannez le QR code sur un téléphone ou une tablette connecté au même Wi-Fi. Sélectionnez un passage, touchez 💬 et utilisez le micro du clavier.</p></li>
+        <li><h3>Retrouvez vos remarques</h3><p><code>Comments.md</code> contient le fichier, la page ou les lignes et le passage cité. Envoyez-le à un collègue ou joignez-le à une demande de correction.</p></li>
+      </ol>
+    </section>
+    <section class="section" id="telecharger" aria-labelledby="installer">
+      <h2 id="installer">Obtenir SofaNotes</h2>
+      <p class="muted">Téléchargez l’archive de votre ordinateur et décompressez-la. Le téléphone ouvre le document partagé dans son navigateur.</p>
+      <a class="button" href="https://github.com/LaurentPlagne/SofaNotes/releases">Ouvrir les téléchargements</a>
+      <dl class="downloads">
+        <div><dt>Mac</dt><dd><code>darwin-arm64</code> pour Apple Silicon<br><code>darwin-amd64</code> pour Intel</dd></div>
+        <div><dt>Windows</dt><dd><code>windows-amd64</code> pour Windows 64 bits</dd></div>
+        <div><dt>Linux</dt><dd><code>linux-amd64</code> ou <code>linux-arm64</code></dd></div>
+      </dl>
+      <details>
+        <summary>Ouvrir un document sur macOS ou Linux</summary>
+        <p>Ouvrez le Terminal dans le dossier décompressé. Saisissez la commande avec le chemin de votre fichier. Sur Mac, tapez <code>./sofa-notes</code> puis un espace et glissez le fichier du Finder dans le Terminal.</p>
+        <pre><code>./sofa-notes "$HOME/Documents/Mon rapport.pdf"</code></pre>
+      </details>
+      <details>
+        <summary>Ouvrir un document sur Windows</summary>
+        <p>Ouvrez PowerShell dans le dossier décompressé et saisissez cette commande avec le chemin de votre fichier.</p>
+        <pre><code>.\sofa-notes.exe "$HOME\Documents\Mon rapport.pdf"</code></pre>
+      </details>
+      <p class="tip">Utilisez un réseau Wi-Fi de confiance. Tant que SofaNotes tourne, toute personne qui peut joindre son adresse peut ouvrir les fichiers et modifier les remarques. Arrêtez le partage avec Ctrl+C.</p>
+    </section>
+  </main>
+  <footer><p class="layout">SofaNotes est disponible sous licence MIT.</p></footer>
+</body>
+</html>

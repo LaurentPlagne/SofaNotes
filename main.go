@@ -242,7 +242,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Usage : %s [-port 8000] [-noqr] [fichier ou répertoire]\n", filepath.Base(os.Args[0]))
 		flag.PrintDefaults()
 		fmt.Fprintln(os.Stderr, "\nSans chemin, SofaNotes partage le répertoire courant.")
-		fmt.Fprintln(os.Stderr, "Scannez le QR code depuis le même réseau. Les remarques sont exportées dans COMMENTAIRES.md.")
+		fmt.Fprintf(os.Stderr, "Scannez le QR code depuis le même réseau. Les remarques sont exportées dans %s.\n", mdName)
 	}
 	flag.Parse()
 
@@ -264,7 +264,15 @@ func main() {
 		log.Fatalf("impossible d'écouter sur le port %d : %v (essayez -port 8080)", *port, err)
 	}
 	listenPort := ln.Addr().(*net.TCPAddr).Port
-	comments := newStore(s)
+	comments, err := newStore(s)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if len(comments.items) > 0 {
+		if err := comments.writeExport(); err != nil {
+			log.Printf("export des commentaires : %v", err)
+		}
+	}
 
 	fmt.Printf("\nPartage de : %s\n\n", filepath.Join(s.root, s.file))
 	ips := localIPs()
