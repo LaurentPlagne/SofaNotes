@@ -1,64 +1,68 @@
 # SofaNotes
 
-**Review from the sofa.** Ouvrez un PDF, une page HTML ou du code sur votre téléphone en scannant un QR code. Sélectionnez un passage, dictez votre remarque et retrouvez-la sur votre ordinateur dans un export Markdown prêt à transmettre à un collègue ou à un agent.
+[Lire en français](README.fr.md)
 
-## Démarrage rapide
+**Review from the sofa.** Start SofaNotes on your computer, then scan its QR code to open a PDF, an HTML page, or a source file on your phone. Select a passage, type or dictate a comment, and pick up the structured Markdown notes on your computer. Share them with a colleague or hand them to a coding agent.
 
-1. Dans les [releases GitHub](https://github.com/LaurentPlagne/SofaNotes/releases), téléchargez et décompressez l’archive de votre système. Pour un Mac Apple Silicon, choisissez `sofa-notes-darwin-arm64.tar.gz`. Le binaire s’exécute sans installer Go. En attendant la première version publiée, vous pouvez [compiler depuis les sources](#compiler-depuis-les-sources).
-2. Depuis le dossier décompressé, lancez SofaNotes sur le document ou le dossier à relire.
+![A laptop shows a QR code. A reader on a sofa uses a phone to dictate a comment on a passage. An arrow takes the structured comments back to the laptop.](docs/review-from-the-sofa.webp)
+
+## Quick start
+
+1. Download and unpack the archive for your system from [GitHub Releases](https://github.com/LaurentPlagne/SofaNotes/releases). For an Apple Silicon Mac, choose `sofa-notes-darwin-arm64.tar.gz`. The archive contains a standalone executable. If there is no release for your system, [build from source](#build-from-source).
+2. In a terminal, open the extracted folder and run SofaNotes with the file or folder you want to review.
 
    ```sh
-   # macOS et Linux
-   ./sofa-notes "$HOME/Documents/Mon rapport.pdf"
-   ./sofa-notes "$HOME/chemin/vers/mon-projet"
+   # macOS and Linux
+   ./sofa-notes "$HOME/Documents/My report.pdf"
+   ./sofa-notes "$HOME/path/to/my-project"
    ```
 
    ```powershell
    # Windows (PowerShell)
-   .\sofa-notes.exe "$HOME\Documents\Mon rapport.pdf"
+   .\sofa-notes.exe "$HOME\Documents\My report.pdf"
    ```
 
-3. Sur un téléphone ou une tablette connecté au même réseau, scannez le QR code affiché dans le terminal. Vous pouvez aussi saisir l’adresse affichée à côté.
-4. Touchez **💬**, puis tapez votre remarque ou dictez-la avec le micro du clavier. Retrouvez-la dans **`COMMENTAIRES.md`**, à côté du fichier ou à la racine du dossier partagé.
+3. Connect your phone or tablet to the same network and scan the QR code in the terminal. You can also enter the address printed next to it.
+4. Tap **💬**, then type a comment or dictate it with your keyboard's microphone. The computer saves it in **`COMMENTAIRES.md`**, next to the file or at the root of the shared folder.
 
-Sur Mac, vous pouvez glisser un fichier du Finder dans le Terminal après avoir saisi `./sofa-notes `, puis appuyer sur Entrée. Arrêtez le partage avec **Ctrl+C**.
+On a Mac, type `./sofa-notes ` in Terminal and drag the file from Finder into the terminal window to insert its path. Press **Ctrl+C** to stop sharing.
 
-## Relire et annoter
+## Review and annotate
 
-| Contenu | Pour donner du contexte à la remarque |
+| Content | How to anchor a comment |
 | --- | --- |
-| PDF | Touchez 💬 pour commenter la page ou sélectionnez d’abord un passage. La vue **Texte** adapte le texte à l’écran et la vue **PDF** conserve la mise en page. Les scans s’annotent par page. |
-| Code et Markdown | Touchez un numéro de ligne, puis éventuellement un second pour sélectionner une plage. **A+** agrandit le texte et **retour ligne** replie les lignes longues. |
-| HTML | Sélectionnez un passage avant de toucher 💬. Pour une page avec des images ou des feuilles de style locales, partagez le dossier qui les contient. |
+| PDF | Tap 💬 to comment on a page, or select a passage first. **Texte** reflows the text for your screen, while **PDF** preserves the page layout. You can annotate a scanned PDF by page. |
+| Source code and Markdown | Tap a line number, then tap another to select a range. **A+** enlarges the text, and **retour ligne** wraps long lines. |
+| HTML | Select a passage before tapping 💬. For a page that uses local images or stylesheets, share the folder that contains them. |
 
-Dans le panneau 💬, **Tous les commentaires** ouvre la page de relecture. Les liens PDF ramènent à la page et au passage surligné. En mode fichier, la page de relecture et **Tout effacer** s’appliquent au fichier ouvert.
+In the 💬 panel, **Tous les commentaires** opens the review page. PDF links take you back to the page and its highlighted passage. When you share a single file, the review page and **Tout effacer** apply to that file.
 
-`COMMENTAIRES.md` rassemble les remarques du dossier avec leur chemin, leurs lignes ou leur numéro de page, et l’extrait concerné. C’est le fichier à joindre à une demande de correction. `.commentaires.json` conserve les données utilisées pour retrouver et modifier ces remarques lors d’un prochain lancement.
+`COMMENTAIRES.md` collects the folder's comments with the file path, line range or page number, and the quoted passage where applicable. Attach it to a request for revisions. SofaNotes keeps the editable comment data in `.commentaires.json` for the next run.
 
-## Options et connexion
+## Options and connectivity
 
-- Sans chemin, la commande partage le répertoire courant. Un dossier s’ouvre sur `index.html` s’il est présent, ou sur la liste des fichiers.
-- Si le port 8000 est occupé, placez `-port 8080` avant le chemin, par exemple `./sofa-notes -port 8080 rapport.pdf`. `-noqr` masque le QR code et `-h` affiche l’aide.
-- Si le téléphone ne se connecte pas, vérifiez que les appareils sont sur le même réseau et que le pare-feu de l’ordinateur autorise les connexions entrantes. Vous pouvez tester d’abord l’adresse `http://localhost:8000/` sur l’ordinateur qui héberge le partage.
-- Si macOS bloque l’exécution du binaire téléchargé, vous pouvez le compiler sur votre Mac. Les archives contiennent des binaires sans notarisation Apple. [À propos de la vérification des apps sur Mac](https://support.apple.com/fr-fr/102445)
-- Le serveur utilise HTTP sans compte. Toute personne pouvant joindre son adresse peut ouvrir le partage et modifier les remarques. Utilisez-le sur un réseau de confiance et partagez uniquement les fichiers à relire.
+- With no path, SofaNotes shares the current directory. A directory opens its `index.html` if present, or shows a file list.
+- If port 8000 is in use, put `-port 8080` before the path, as in `./sofa-notes -port 8080 report.pdf`. Use `-noqr` to hide the QR code or `-h` for help.
+- If your phone cannot connect, check that both devices are on the same network and that the computer's firewall allows incoming connections. Start by trying `http://localhost:8000/` on the computer running SofaNotes.
+- If macOS blocks the downloaded executable, you can build it on your Mac. The release binaries are distributed without Apple notarization. [About opening apps on macOS](https://support.apple.com/en-us/102445)
+- SofaNotes serves files over HTTP without accounts. Anyone who can reach the address can view the share and modify comments. Use it on a trusted network and share only the files you want to review.
 
-## Compiler depuis les sources
+## Build from source
 
-Dans le dossier du projet, avec Go 1.24.7 ou plus récent :
+Building requires Go 1.24.7 or later. Run the commands from the project directory.
 
 ```sh
 go build -o sofa-notes .
 go test ./...
-./sofa-notes "/chemin/vers/rapport.pdf"
+./sofa-notes "/path/to/report.pdf"
 ```
 
-Sur Windows, utilisez `go build -o sofa-notes.exe .`. Go embarque l’interface et [PDF.js 6.5.438](https://github.com/mozilla/pdf.js/releases/tag/v6.5.438) dans le binaire. Les fichiers d’origine et les annotations sont servis depuis l’ordinateur hôte. PDF.js fonctionne sans Internet.
+On Windows, use `go build -o sofa-notes.exe .`. The executable embeds the interface and [PDF.js 6.5.438](https://github.com/mozilla/pdf.js/releases/tag/v6.5.438). The host computer serves the files and comments, and the PDF viewer works offline.
 
-Le serveur et ses tests sont à la racine. [`web/`](web/) contient l’interface, le lecteur PDF et les ressources PDF.js avec leurs licences. Le [script de distribution](scripts/package.sh) assemble les binaires et les notices de tiers pour macOS, Linux et Windows.
+The server and its tests are at the root of the repository. [`web/`](web/) contains the interface, the PDF viewer, and the PDF.js assets and licenses. The [packaging script](scripts/package.sh) builds archives for macOS, Linux, and Windows with their third-party notices.
 
-Le [workflow GitHub](.github/workflows/build.yml) vérifie le projet sur les trois systèmes. Lorsqu’un tag versionné comme `v0.1.0` est poussé, il joint les cinq archives `sofa-notes-*` à un brouillon de release.
+The [GitHub workflow](.github/workflows/build.yml) runs checks on all three systems. When a version tag such as `v0.1.0` is pushed, the workflow attaches the five `sofa-notes-*` archives to a draft release.
 
-## Licence
+## License
 
-Le code de SofaNotes est sous [licence MIT](LICENSE). PDF.js et ses ressources conservent leurs [licences de tiers](web/pdfjs/).
+SofaNotes is licensed under the [MIT License](LICENSE). PDF.js and its assets retain their [third-party licenses](web/pdfjs/).
